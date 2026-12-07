@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base tomada de referencia/prototipo.html */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  *,
+  *::before,
+  *::after {
+    min-width: 0;
+  }
+  html {
+    scroll-padding-top: 80px;
+  }
+  body {
+    @apply m-0 bg-paper font-sans text-base text-ink antialiased;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply m-0 font-display font-normal;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(32px, 4.4vw, 52px);
+  }
+  a {
+    color: inherit;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.sage');
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Botón recto (radio 3px), relleno marrón */
+  .btn {
+    @apply inline-flex min-h-12 flex-none cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-btn border border-ink bg-ink px-6 font-medium text-paper no-underline transition-colors duration-200;
+    min-width: max-content;
+  }
+  .btn:hover {
+    background: #3f2a19;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+  .btn-line {
+    @apply bg-transparent text-ink;
+  }
+  .btn-line:hover {
+    @apply bg-ink text-paper;
+  }
+
+  .link {
+    @apply cursor-pointer border-0 bg-transparent p-0 font-medium underline underline-offset-4;
+  }
+
+  /* El logo se pinta como máscara para poder usarlo en marrón o crema */
+  .logo {
+    display: block;
+    aspect-ratio: 800 / 428;
+    background: currentColor;
+    -webkit-mask: url('/logo.png') center / contain no-repeat;
+    mask: url('/logo.png') center / contain no-repeat;
+  }
+
+  /* Barra de beneficios: puntito separador entre items */
+  .util-bar > span + span::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: theme('colors.cream');
+    opacity: 0.5;
+    margin: 0 14px 2px -16px;
+    vertical-align: middle;
+  }
+
+  .price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .band {
+    padding: clamp(56px, 8vw, 112px) theme('spacing.gutter');
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Animaciones del prototipo */
+.rv {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s,
+    transform 0.8s;
+}
+.rv.on {
+  opacity: 1;
+  transform: none;
+}
+.pc {
+  opacity: 0;
+  transform: translateY(-30px);
+  transition:
+    opacity 0.8s,
+    transform 1s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+.pc.in {
+  opacity: 1;
+  transform: none;
+}
+.cue-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: theme('colors.ink');
+  transform: translateX(-100%);
+  animation: cue 1.8s infinite;
+}
+@keyframes cue {
+  to {
+    transform: translateX(100%);
+  }
+}
+.sheet-bg {
+  animation: fade 0.25s;
+}
+.sheet-panel {
+  animation: slide 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes slide {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Campos de formulario del prototipo */
+.field {
+  font:
+    16px 'Albert Sans',
+    sans-serif;
+  color: theme('colors.ink');
+  background: #fff;
+  border: 1px solid theme('colors.field');
+  border-radius: 3px;
+  min-height: 48px;
+  padding: 10px 14px;
+  width: 100%;
+}
+select.field {
+  appearance: none;
+  padding-right: 38px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23553923' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+}
+textarea.field {
+  min-height: 110px;
+  resize: vertical;
+}
+.form-label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.msg {
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 3px;
+  background: #e7ebdd;
+}
+.msg.err {
+  background: #f5e1d6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv,
+  .pc {
+    opacity: 1;
+    transform: none;
+  }
+}
