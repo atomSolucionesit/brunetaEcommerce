@@ -45,7 +45,8 @@ export function hasFullBootstrapCatalog(boot: BrunettaBootstrap | null): boot is
   return boot.catalog.products.length >= boot.catalog.pagination.total;
 }
 
-const normalizeText = (s: string): string =>
+/** Minúsculas y sin tildes, para comparar textos de búsqueda. */
+export const normalizeText = (s: string): string =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -62,20 +63,34 @@ const productHaystack = (p: Product): string =>
     ].join(' '),
   );
 
+/** Orden de la tienda: destacados (orden del catálogo), menor o mayor precio. */
+export type CatalogSort = 'pos' | 'asc' | 'desc';
+
+/** Ordena por precio sin modificar el arreglo original. */
+export function sortCatalogItems(items: CatalogItem[], sort: CatalogSort): CatalogItem[] {
+  if (sort === 'pos') return items;
+  const price = (item: CatalogItem) => item.product?.sellingPrice ?? 0;
+  return [...items].sort((a, b) => (sort === 'asc' ? price(a) - price(b) : price(b) - price(a)));
+}
+
 export function filterBootstrapCatalog(
   boot: BrunettaBootstrap,
   filters: { search?: string; categoryId?: string; brandId?: number | null },
   page: number,
   limit: number,
+  sort: CatalogSort = 'pos',
 ): PublicCatalog {
   const words = normalizeText(filters.search ?? '')
     .split(/\s+/)
     .filter(Boolean);
 
-  const filtered = boot.catalog.products.filter((item: CatalogItem) => {
+  const matches = boot.catalog.products.filter((item: CatalogItem) => {
     const p = item.product;
     if (!p) return false;
-    if (filters.categoryId && !p.CategoryProduct.some((c) => c.category.id === filters.categoryId)) {
+    if (
+      filters.categoryId &&
+      !p.CategoryProduct.some((c) => c.category.id === filters.categoryId)
+    ) {
       return false;
     }
     if (filters.brandId && p.brand?.id !== filters.brandId) {
@@ -87,6 +102,8 @@ export function filterBootstrapCatalog(
     }
     return true;
   });
+  // Con el catálogo completo en memoria, el orden por precio abarca todas las páginas.
+  const filtered = sortCatalogItems(matches, sort);
 
   const safeLimit = Math.max(1, limit);
   const safePage = Math.max(1, page);

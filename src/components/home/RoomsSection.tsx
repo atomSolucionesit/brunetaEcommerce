@@ -1,69 +1,64 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { roomArtFor } from '@/config/scene';
-import { useCategoryCounts, useStoreConfig } from '@/hooks/useCatalog';
+import { ProductImage } from '@/components/product/ProductImage';
+import { useFeaturedForRooms, useStoreConfig } from '@/hooks/useCatalog';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { artMarkup } from '@/lib/art';
-import type { Category } from '@/types/nexus.dto';
+import { formatPrice } from '@/lib/format';
+import { categoryName, firstColorHex, hasPriceOptions } from '@/lib/product';
+import { useUiStore } from '@/stores/ui.store';
+import type { Product } from '@/types/nexus.dto';
+
+/** Máximo de productos en el carril: evita un scroll horizontal interminable. */
+const MAX_PRODUCTS = 5;
 
 function RoomCard({
-  category,
-  count,
+  product,
+  showPrice,
   onSelect,
 }: {
-  category: Category;
-  count?: number;
+  product: Product;
+  showPrice: boolean;
   onSelect: () => void;
 }) {
-  const pieces = roomArtFor(category.name);
+  const room = categoryName(product);
   return (
     <button
       type="button"
       onClick={onSelect}
       className="flex w-[min(80vw,430px)] flex-none cursor-pointer snap-start flex-col overflow-hidden rounded-card border border-line bg-paper p-0 text-left"
     >
-      <div className="aspect-[4/3] bg-[#F1E4D4]">
-        <svg viewBox="0 0 600 450" aria-hidden="true" className="block h-full w-full">
-          <rect width="600" height="300" fill="#F1E5D6" />
-          <rect y="300" width="600" height="150" fill="#E8D5BA" />
-          <g transform="translate(0 110)">
-            {pieces.map(([kind, fabric, x, y, w], i) => (
-              <svg
-                key={i}
-                x={x}
-                y={y}
-                width={w}
-                height={w * 0.75}
-                viewBox="0 0 400 300"
-                dangerouslySetInnerHTML={{
-                  __html: artMarkup(kind, fabric ?? undefined, '#B07D52'),
-                }}
-              />
-            ))}
-          </g>
-        </svg>
+      <div className="aspect-[4/3] overflow-hidden bg-[#F1E4D4]">
+        <ProductImage
+          url={product.images[0]?.url}
+          alt={product.name}
+          hex={firstColorHex(product)}
+          category={room}
+        />
       </div>
       <div className="flex items-end justify-between gap-3 px-5 pb-5 pt-[18px]">
-        <div>
-          <h3 className="text-[30px]">{category.name}</h3>
-          <span className="text-[13px] text-ink2">
-            {count === undefined ? ' ' : `${count} producto${count === 1 ? '' : 's'}`}
-          </span>
+        <div className="min-w-0">
+          {room && <span className="text-[13px] text-ink2">{room}</span>}
+          <h3 className="text-[26px] leading-[1.15]">{product.name}</h3>
+          {showPrice && (
+            <span className="price mt-1 block text-[15px]">
+              {hasPriceOptions(product) ? 'Desde ' : ''}
+              {formatPrice(product.sellingPrice)}
+            </span>
+          )}
         </div>
-        <span className="whitespace-nowrap border-b border-ink pb-0.5 text-sm">
-          Ver {category.name.toLowerCase()}
-        </span>
+        <span className="whitespace-nowrap border-b border-ink pb-0.5 text-sm">Ver producto</span>
       </div>
     </button>
   );
 }
 
-/** "Comprá por ambiente": scroll horizontal fijado; con reduced motion, scroll nativo. */
+/**
+ * "Comprá por ambiente": hasta 5 productos destacados de Nexus en un carril
+ * con scroll horizontal fijado; con reduced motion, scroll nativo.
+ */
 export function RoomsSection() {
+  const products = useFeaturedForRooms(MAX_PRODUCTS);
   const { data: store } = useStoreConfig();
-  const categories = store?.categories ?? [];
-  const counts = useCategoryCounts(categories);
-  const navigate = useNavigate();
+  const openQuickView = useUiStore((s) => s.openQuickView);
   const reduced = useReducedMotion();
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -104,10 +99,9 @@ export function RoomsSection() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
     };
-  }, [native, categories.length]);
+  }, [native, products.length]);
 
-  const select = (id: string) =>
-    navigate({ pathname: '/', search: `?categoria=${encodeURIComponent(id)}`, hash: '#tienda' });
+  if (!products.length) return null;
 
   return (
     <section
@@ -127,7 +121,7 @@ export function RoomsSection() {
           <div className="flex w-full flex-wrap items-end justify-between gap-5">
             <h2>Comprá por ambiente</h2>
             <p className="m-0 max-w-[36ch] text-ink2">
-              Elegí un espacio de la casa y te mostramos todo lo que tenemos para armarlo.
+              Una selección de nuestros destacados para armar cada espacio de la casa.
             </p>
           </div>
         </div>
@@ -137,12 +131,12 @@ export function RoomsSection() {
             native ? 'snap-x snap-mandatory overflow-x-auto pb-2' : 'w-max will-change-transform'
           }`}
         >
-          {categories.map((category) => (
+          {products.map((product) => (
             <RoomCard
-              key={category.id}
-              category={category}
-              count={counts[category.id]}
-              onSelect={() => select(category.id)}
+              key={product.id}
+              product={product}
+              showPrice={store?.showPrices ?? true}
+              onSelect={() => openQuickView(product.id)}
             />
           ))}
         </div>

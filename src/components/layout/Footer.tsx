@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { useStoreConfig } from '@/hooks/useCatalog';
 import { Logo } from './Logo';
 
 const HELP = [
@@ -16,28 +15,14 @@ const listClass =
 const titleClass = 'mb-3 mt-0 text-[13px] font-medium opacity-65';
 
 export function Footer() {
-  const { data: store } = useStoreConfig();
-
   return (
     <footer className="bg-ink px-gutter pb-8 pt-14 text-cream">
-      <div className="mx-auto grid max-w-wrap grid-cols-2 gap-8 min-[761px]:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-wrap grid-cols-2 gap-8 min-[761px]:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]">
         <div className="col-span-2 min-[761px]:col-span-1">
           <Logo className="w-[150px]" label="Brunetta" />
           <p className="max-w-[30ch] text-[15px] opacity-75">
             Almacén de muebles y deco en Paso de los Libres.
           </p>
-        </div>
-        <div>
-          <h4 className={titleClass}>Tienda</h4>
-          <ul className={listClass}>
-            {store?.categories.map((category) => (
-              <li key={category.id}>
-                <Link to={`/?categoria=${encodeURIComponent(category.id)}#tienda`}>
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
         <div>
           <h4 className={titleClass}>Ayuda</h4>

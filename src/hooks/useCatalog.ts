@@ -1,13 +1,15 @@
-import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 import { env } from '@/config/env';
 import {
+  type CatalogSort,
   filterBootstrapCatalog,
   getBootstrap,
   getBootstrapCategoryCounts,
   hasFullBootstrapCatalog,
+  sortCatalogItems,
 } from '@/lib/bootstrap';
 import { catalogService } from '@/services/nexus';
-import type { Category, PublicCatalogQuery } from '@/types/nexus.dto';
+import type { Category, Product, PublicCatalogQuery } from '@/types/nexus.dto';
 import { queryKeys } from './queryKeys';
 
 export const CATALOG_PAGE_SIZE = 24;
@@ -65,31 +67,36 @@ export interface CatalogFilters {
   brandId: number | null;
 }
 
-/** Listado de la tienda con "Ver más" (páginas de 24). */
-export function useCatalogList(filters: CatalogFilters) {
+/** Productos por página en "La tienda". */
+export const SHOP_PAGE_SIZE = 10;
+
+/** Una página de la tienda (10 productos) con filtros y orden. */
+export function useCatalogPage(filters: CatalogFilters, page: number, sort: CatalogSort) {
   const boot = getBootstrap();
   const fullBoot = hasFullBootstrapCatalog(boot);
 
-  const base: Omit<PublicCatalogQuery, 'page'> = {
-    limit: CATALOG_PAGE_SIZE,
+  const query: PublicCatalogQuery = {
+    page,
+    limit: SHOP_PAGE_SIZE,
     search: filters.search || undefined,
     categoryId: filters.categoryId || undefined,
     brandId: filters.brandId ?? undefined,
   };
 
-  const firstPage = fullBoot ? filterBootstrapCatalog(boot, filters, 1, CATALOG_PAGE_SIZE) : undefined;
+  const local = fullBoot
+    ? filterBootstrapCatalog(boot, filters, page, SHOP_PAGE_SIZE, sort)
+    : undefined;
 
-  return useInfiniteQuery({
-    queryKey: queryKeys.catalogList(env.catalogSlug, base),
-    queryFn: ({ pageParam }) =>
-      fullBoot
-        ? Promise.resolve(filterBootstrapCatalog(boot, filters, pageParam, CATALOG_PAGE_SIZE))
-        : catalogService.getPublicCatalog(env.catalogSlug, { ...base, page: pageParam }),
-    initialPageParam: 1,
-    initialData: firstPage ? { pages: [firstPage], pageParams: [1] } : undefined,
+  return useQuery({
+    queryKey: queryKeys.catalogPage(env.catalogSlug, query, sort),
+    queryFn: async () => {
+      if (local) return local;
+      // Sin el catálogo completo en memoria, Nexus no ordena por precio: se ordena la página.
+      const res = await catalogService.getPublicCatalog(env.catalogSlug, query);
+      return { ...res, products: sortCatalogItems(res.products, sort) };
+    },
+    initialData: local,
     staleTime: fullBoot ? Infinity : 60_000,
-    getNextPageParam: (last) =>
-      last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined,
     placeholderData: keepPreviousData,
   });
 }
@@ -138,4 +145,11 @@ export function useOutstandingProducts(limit = 10) {
     initialData: boot ? boot.outstanding.slice(0, limit) : undefined,
     staleTime: hasBoot ? Infinity : 60_000,
   });
+}
+
+/** Destacados para "Comprá por ambiente": solo productos marcados como destacados, hasta `max`. */
+export function useFeaturedForRooms(max = 5) {
+  const { data } = useOutstandingProducts(10);
+  const products: Product[] = (data ?? []).filter((p) => p.outstanding).slice(0, max);
+  return products;
 }

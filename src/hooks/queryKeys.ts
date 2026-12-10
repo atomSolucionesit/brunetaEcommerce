@@ -5,8 +5,8 @@ export const queryKeys = {
   catalog: ['catalog'] as const,
   publicCatalog: (slug: string, query: PublicCatalogQuery) =>
     ['catalog', 'public', slug, query] as const,
-  catalogList: (slug: string, filters: Omit<PublicCatalogQuery, 'page'>) =>
-    ['catalog', 'list', slug, filters] as const,
+  catalogPage: (slug: string, query: PublicCatalogQuery, sort: string) =>
+    ['catalog', 'page', slug, query, sort] as const,
   outstanding: (companyId: number, limit: number) =>
     ['catalog', 'outstanding', companyId, limit] as const,
   product: (companyId: number, productId: string) =>
