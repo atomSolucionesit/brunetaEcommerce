@@ -36,7 +36,11 @@ export class NexusApiError extends Error {
 const DEFAULT_TIMEOUT = 15_000;
 
 export function buildUrl(path: string, query?: RequestOptions['query']): string {
-  const url = new URL(env.apiUrl + (path.startsWith('/') ? path : `/${path}`));
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const base = env.apiUrl.startsWith('/')
+    ? `${window.location.origin}${env.apiUrl}${normalizedPath}`
+    : `${env.apiUrl}${normalizedPath}`;
+  const url = new URL(base);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value === undefined || value === null || value === '') continue;

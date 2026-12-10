@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
+import { hydrateBootstrap } from '@/lib/bootstrap';
 import { CheckoutSuccessPage } from '@/pages/CheckoutSuccessPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -15,6 +16,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+hydrateBootstrap(queryClient);
 
 export function App() {
   return (

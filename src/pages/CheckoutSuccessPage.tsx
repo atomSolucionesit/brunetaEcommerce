@@ -26,7 +26,7 @@ export function CheckoutSuccessPage() {
   const { data, isPending, isError } = useMercadoPagoReturn(payload, hasReturn);
 
   const status = payload.collection_status ?? payload.status;
-  const approved = Boolean(data?.success) || status === 'approved';
+  const approved = Boolean(data?.success);
   const pending = status === 'pending' || status === 'in_process';
 
   useEffect(() => {
@@ -45,6 +45,9 @@ export function CheckoutSuccessPage() {
   } else if (!isPending && pending) {
     title = 'Tu pago está en proceso.';
     text = 'Mercado Pago lo está revisando. Te avisamos por email apenas se acredite.';
+  } else if (!isPending && isError && status === 'approved') {
+    title = 'Estamos terminando de validar tu pago.';
+    text = 'Mercado Pago aprobó el cobro. Te enviaremos la confirmación del pedido por email.';
   } else if (!isPending && (isError || !approved)) {
     title = 'El pago no se completó.';
     text =

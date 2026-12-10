@@ -38,36 +38,48 @@ export interface CatalogService {
 
 const httpCatalogService: CatalogService = {
   getPublicCatalog: (slug, query = {}) =>
-    nexusRequest<PublicCatalog>(`/public-catalogs/${encodeURIComponent(slug)}`, {
-      query: {
-        page: query.page ?? 1,
-        limit: clampLimit(query.limit),
-        search: query.search,
-        categoryId: query.categoryId,
-        brandId: query.brandId,
-        providerId: query.providerId,
-        priceListId: query.priceListId ?? env.priceListId ?? undefined,
-      },
-    }),
+    env.bffMode
+      ? nexusRequest<PublicCatalog>('/catalog', {
+          query: {
+            page: query.page ?? 1,
+            limit: clampLimit(query.limit),
+            search: query.search,
+            categoryId: query.categoryId,
+            brandId: query.brandId,
+          },
+        })
+      : nexusRequest<PublicCatalog>(`/public-catalogs/${encodeURIComponent(slug)}`, {
+          query: {
+            page: query.page ?? 1,
+            limit: clampLimit(query.limit),
+            search: query.search,
+            categoryId: query.categoryId,
+            brandId: query.brandId,
+            providerId: query.providerId,
+            priceListId: query.priceListId ?? env.priceListId ?? undefined,
+          },
+        }),
 
   getProductDetail: (companyId, productId) =>
-    nexusRequest<Product>(
-      `/product/ecommerce/${companyId}/product/${encodeURIComponent(productId)}`,
-    ),
+    env.bffMode
+      ? nexusRequest<Product>(`/products/${encodeURIComponent(productId)}`)
+      : nexusRequest<Product>(
+          `/products/ecommerce/${companyId}/product/${encodeURIComponent(productId)}`,
+        ),
 
   getOutstandingProducts: (companyId, limit = 10) =>
-    nexusRequest<Product[]>(`/product/ecommerce/${companyId}/outstanding`, {
+    nexusRequest<Product[]>(`/products/ecommerce/${companyId}/outstanding`, {
       query: { limit: clampLimit(limit, 10) },
     }),
 
   getPublishedProducts: (companyId, query) =>
-    nexusRequest<PaginatedList<Product>>(`/product/ecommerce/${companyId}`, {
+    nexusRequest<PaginatedList<Product>>(`/products/ecommerce/${companyId}`, {
       query: { ...query, size: clampLimit(query.size), categoryIds: query.categoryIds },
     }),
 
   getProductsByCategory: (companyId, categoryId, query) =>
     nexusRequest<PaginatedList<Product>>(
-      `/product/ecommerce/${companyId}/category/${encodeURIComponent(categoryId)}`,
+      `/products/ecommerce/${companyId}/category/${encodeURIComponent(categoryId)}`,
       { query: { page: query.page, size: clampLimit(query.size) } },
     ),
 

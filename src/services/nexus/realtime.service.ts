@@ -28,8 +28,8 @@ export interface CatalogRealtimeHandlers {
 
 /** Se une a la sala del catálogo y devuelve una función para desconectarse. */
 export function subscribeToCatalog(slug: string, handlers: CatalogRealtimeHandlers): () => void {
-  // Con el mock no hay servidor al que conectarse.
-  if (env.mock) return () => undefined;
+  // En modo mock o BFF sin socket directo al cliente, no abrimos conexión externa desde el navegador.
+  if (env.mock || !env.realtimeEnabled || !env.socketUrl) return () => undefined;
 
   const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(env.socketUrl, {
     transports: ['websocket', 'polling'],
