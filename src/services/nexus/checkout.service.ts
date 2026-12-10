@@ -37,7 +37,10 @@ export interface CheckoutService {
 
 const httpCheckoutService: CheckoutService = {
   validateCouponPublic: (body) =>
-    nexusRequest<CouponValidation>('/coupon/validate-coupon-public', { method: 'POST', body }),
+    nexusRequest<CouponValidation>(
+      env.bffMode ? '/coupons/validate' : '/coupon/validate-coupon-public',
+      { method: 'POST', body },
+    ),
 
   getShippingOptions: (companyId) =>
     nexusRequest<ShippingOption[]>(`/shipping/public-options/${companyId}`),
@@ -46,17 +49,20 @@ const httpCheckoutService: CheckoutService = {
     nexusRequest<PaymentDiscountsResponse>(`/payment/discounts/ecommerce/${companyId}`),
 
   createPublicOrder: (payload) =>
-    nexusRequest<PublicOrderResponse>('/sales/public-order', {
+    nexusRequest<PublicOrderResponse>(env.bffMode ? '/orders' : '/sales/public-order', {
       method: 'POST',
       body: payload,
       timeoutMs: 30_000,
     }),
 
   confirmMpReturn: (payload) =>
-    nexusRequest<MercadoPagoReturnResponse>('/sales/mercadopago/return', {
-      method: 'POST',
-      body: payload,
-    }),
+    nexusRequest<MercadoPagoReturnResponse>(
+      env.bffMode ? '/mercadopago/return' : '/sales/mercadopago/return',
+      {
+        method: 'POST',
+        body: payload,
+      },
+    ),
 
   getCountries: () => nexusRequest<Country[]>('/companies/public-country'),
   getStates: (countryId) => nexusRequest<StateProvince[]>(`/companies/public-states/${countryId}`),

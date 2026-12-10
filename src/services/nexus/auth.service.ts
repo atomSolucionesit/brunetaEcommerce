@@ -62,8 +62,8 @@ export interface AuthService {
   ): Promise<PaginatedList<CustomerOrder>>;
 }
 
-const pc = (slug: string) => `/public-catalogs/${encodeURIComponent(slug)}`;
-const club = (slug: string) => `/club-app/${encodeURIComponent(slug)}`;
+const pc = (slug: string) => (env.bffMode ? '' : `/public-catalogs/${encodeURIComponent(slug)}`);
+const club = (slug: string) => (env.bffMode ? '/club' : `/club-app/${encodeURIComponent(slug)}`);
 
 const httpAuthService: AuthService = {
   lookupCustomer: (slug, documentNumber) =>

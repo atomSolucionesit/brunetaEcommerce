@@ -11,7 +11,10 @@ export interface ContactService {
 
 const httpContactService: ContactService = {
   contactEcommerce: (body) =>
-    nexusRequest<ContactEcommerceResponse>('/email/contact-ecommerce', { method: 'POST', body }),
+    nexusRequest<ContactEcommerceResponse>(
+      env.bffMode ? '/contact' : '/email/contact-ecommerce',
+      { method: 'POST', body },
+    ),
 };
 
 export const contactService: ContactService = env.mock ? mockContactService : httpContactService;

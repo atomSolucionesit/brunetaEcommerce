@@ -403,7 +403,11 @@ export function CartSheet() {
             className="btn"
             disabled={createOrder.isPending}
           >
-            {createOrder.isPending ? 'Confirmando…' : 'Confirmar pedido'}
+            {createOrder.isPending
+              ? 'Procesando…'
+              : pay === 'mercadopago'
+                ? 'Ir a pagar con Mercado Pago'
+                : 'Confirmar pedido'}
           </button>
         </div>
       </>

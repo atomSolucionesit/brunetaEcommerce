@@ -12,7 +12,9 @@ export interface TrackingService {
 const httpTrackingService: TrackingService = {
   getOrderTracking: (code, verification) =>
     nexusRequest<OrderTracking>(
-      `/delivery-routes/public/order-tracking/${encodeURIComponent(code)}`,
+      env.bffMode
+        ? `/tracking/${encodeURIComponent(code)}`
+        : `/delivery-routes/public/order-tracking/${encodeURIComponent(code)}`,
       { query: { verification } },
     ),
 };
